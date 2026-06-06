@@ -1,0 +1,23 @@
+# Core
+python-dotenv==1.1.0
+pydantic==2.11.5
+
+# CV Parsing
+pymupdf==1.26.3
+
+# Scraping & HTTP
+playwright==1.60.0
+httpx==0.28.1
+ddgs==9.14.4
+
+# OpenAI
+openai==2.38.0
+
+# Database
+# sqlite3 is built into Python stdlib
+
+# Dashboard
+flask==3.0.3
+
+# Utilities
+tenacity==8.5.0

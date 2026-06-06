@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CareerOps AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config={theme:{extend:{colors:{navy:'#0B1929',navydark:'#071426',card:'#ffffff',blue:{600:'#2563EB',700:'#1D4ED8',800:'#1e3a8a'}},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#f1f5f9;color:#0f172a;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+.sidebar::-webkit-scrollbar-track{background:#071426}
+.sidebar::-webkit-scrollbar-thumb{background:#1e3a5f}
+
+/* Header */
+#header{background:#0b1929;border-bottom:1px solid #0f2240;flex-shrink:0}
+
+/* Sidebar */
+#sidebar{background:#071426;width:248px;flex-shrink:0;overflow-y:auto;border-right:1px solid #0f2240}
+
+/* Chip styles */
+.chip-match{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe;font-size:10px;padding:1px 7px;border-radius:4px;white-space:nowrap;display:inline-block}
+.chip-miss{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;font-size:10px;padding:1px 7px;border-radius:4px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-skill{background:#0f2240;color:#93c5fd;border:1px solid #1e3a5f;font-size:10px;padding:1px 7px;border-radius:4px;white-space:nowrap;display:inline-block}
+.chip-title{background:#0f2240;color:#93c5fd;border:1px solid #1e3a5f;font-size:10px;padding:2px 8px;border-radius:4px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+
+/* Status badges */
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid;display:inline-block}
+.badge-discovered{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}
+.badge-shortlisted{background:#dcfce7;color:#166534;border-color:#86efac}
+.badge-applied{background:#e0e7ff;color:#3730a3;border-color:#c7d2fe}
+.badge-interview{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.badge-offer{background:#dcfce7;color:#14532d;border-color:#86efac}
+.badge-rejected{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+
+/* Score ring */
+.ring{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:3px solid}
+.ring-green{border-color:#16a34a;background:#f0fdf4}
+.ring-yellow{border-color:#d97706;background:#fffbeb}
+.ring-orange{border-color:#ea580c;background:#fff7ed}
+.ring-red{border-color:#dc2626;background:#fef2f2}
+
+/* Progress bars */
+.bar-track{background:#e2e8f0;border-radius:99px;height:6px;overflow:hidden}
+.bar-fill{background:#2563eb;height:100%;border-radius:99px;transition:width .3s}
+
+/* Job card */
+.job-card{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s,box-shadow .15s;background:#fff;margin-bottom:8px}
+.job-card:hover{border-color:#93c5fd;box-shadow:0 2px 12px rgba(37,99,235,.1)}
+.job-card.selected{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+
+/* Buttons */
+.btn{font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;border:1px solid;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .12s;white-space:nowrap}
+.btn-outline{background:#fff;color:#475569;border-color:#e2e8f0}
+.btn-outline:hover{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+.btn-blue{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-blue:hover{background:#1d4ed8}
+.btn-dark{background:#0f2240;color:#cbd5e1;border-color:#1a3557}
+.btn-dark:hover{background:#1a3557;color:#e2e8f0}
+.btn-sm{font-size:10px;padding:3px 8px}
+
+/* KPI card */
+.kpi-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+
+/* Section header */
+.sec-lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:4px}
+/* Intel panel section title (jet black) */
+.intel-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0f172a;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+/* JD HTML content styling */
+.jd-content h1,.jd-content h2,.jd-content h3,.jd-content h4,.jd-content h5,.jd-content h6{font-weight:700;color:#1e293b;margin:10px 0 4px;line-height:1.3}
+.jd-content h1{font-size:14px} .jd-content h2{font-size:13px} .jd-content h3{font-size:12px} .jd-content h4,.jd-content h5,.jd-content h6{font-size:11px}
+.jd-content p{margin:6px 0}
+.jd-content ul,.jd-content ol{margin:6px 0;padding-left:18px}
+.jd-content li{margin:3px 0}
+.jd-content strong,.jd-content b{font-weight:700;color:#334155}
+.jd-content a{color:#2563eb;text-decoration:underline}
+.jd-content br+br{display:none}
+
+/* sidebar label */
+.sb-lbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748b;padding-bottom:3px;border-bottom:1px solid #1a3557;margin:8px 0 4px}
+
+/* Input */
+.sb-input{background:#0f2240;border:1px solid #1a3557;border-radius:6px;color:#e2e8f0;font-size:11px;padding:5px 8px;width:100%;outline:none}
+.sb-input::placeholder{color:#64748b}
+.sb-input:focus{border-color:#2563eb}
+
+/* Range slider */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:#1a3557;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#2563eb;cursor:pointer;border:2px solid #fff}
+
+/* Checkbox */
+.cb-wrap{display:flex;align-items:center;gap:6px;font-size:10px;color:#94a3b8;cursor:pointer;padding:1px 0}
+.cb-wrap input[type=checkbox]{accent-color:#2563eb;width:12px;height:12px}
+
+/* Pill strip */
+.pipeline-pill{font-size:10px;font-weight:600;padding:4px 12px;border-radius:5px;border:1px solid;display:inline-flex;align-items:center;gap:5px}
+
+/* Notes textarea */
+.notes-area{width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;color:#0f172a;font-size:11px;padding:6px 8px;resize:none;outline:none;font-family:inherit}
+.notes-area:focus{border-color:#2563eb}
+
+/* Cover letter area */
+.cl-area{width:100%;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;color:#0f172a;font-size:11px;padding:6px 8px;resize:none;outline:none;font-family:inherit;max-height:100px;overflow-y:auto}
+
+/* Gap metric */
+.gap-metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px}
+
+/* Priority badges */
+.pri-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.pri-medium{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.pri-low{background:#dcfce7;color:#166534;border-color:#86efac}
+.eff-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.eff-medium{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.eff-low{background:#dcfce7;color:#166534;border-color:#86efac}
+
+/* Tooltip */
+.tooltip{position:relative}
+.tooltip:hover .tip{display:block}
+.tip{display:none;position:absolute;bottom:calc(100%+4px);left:50%;transform:translateX(-50%);background:#1e293b;color:#f1f5f9;font-size:10px;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:99;pointer-events:none}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:24px;max-width:540px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+
+/* Spinner */
+.spinner{width:16px;height:16px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#f1f5f9;font-size:12px;padding:10px 16px;border-radius:8px;z-index:999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+
+.truncate-2{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════ -->
+<div id="header" class="px-4 py-2">
+  <!-- Brand row -->
+  <div class="flex items-center gap-3 pb-2 border-b border-gray-800">
+    <div class="w-9 h-9 rounded-lg bg-blue-800 flex items-center justify-content flex-shrink-0 text-xl flex items-center justify-center">🤖</div>
+    <div class="flex-shrink-0">
+      <div class="text-white font-black text-sm leading-tight">CareerOps AI</div>
+      <div class="text-gray-500 text-xs leading-tight">AI-Powered Job Search &amp; Application Tracker</div>
+    </div>
+    <div class="flex items-center gap-3 flex-1 flex-wrap ml-2" id="hdr-pills">
+      <!-- pills injected by JS -->
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0 ml-auto">
+      <button id="btn-upload-cv" onclick="openUploadModal()" class="btn btn-dark btn-sm"><span>⬆</span> Upload CV</button>
+      <button onclick="runPipeline()" id="btn-pipeline" class="btn btn-blue btn-sm"><span>▶</span> Find New Jobs</button>
+    </div>
+  </div>
+  <!-- KPI row -->
+  <div class="flex gap-2 pt-2 flex-wrap" id="kpi-row">
+    <!-- KPI cards injected by JS -->
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     BODY (sidebar + main)
+════════════════════════════════════════════════ -->
+<div class="flex flex-1 overflow-hidden">
+
+  <!-- ── SIDEBAR ─────────────────────────────── -->
+  <div id="sidebar" class="sidebar p-3 flex flex-col gap-1">
+    <div class="text-white font-bold text-sm mb-2">Filters &amp; Candidate Profile</div>
+
+    <!-- Search -->
+    <div class="relative">
+      <input id="search-input" class="sb-input pr-7" placeholder="Search keywords, skills, companies..." oninput="applyFilters()"/>
+      <span class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-600 text-xs">🔍</span>
+    </div>
+
+    <!-- Filters section -->
+    <div class="sb-lbl mt-2">Filters</div>
+    <div class="text-gray-500 text-xs mb-1">Minimum Score</div>
+    <div class="flex items-center gap-2 mb-1">
+      <input type="range" id="score-slider" min="0" max="100" value="0" step="5" oninput="document.getElementById('score-val').textContent=this.value+'%';applyFilters()"/>
+      <span id="score-val" class="text-blue-400 text-xs font-bold w-8 flex-shrink-0">0%</span>
+    </div>
+    <div class="flex gap-2 text-gray-600 text-xs justify-between px-1 mb-2">
+      <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+    </div>
+
+    <div class="text-gray-500 text-xs mb-1">Application Status</div>
+    <div id="status-checks" class="flex flex-col gap-1">
+      <!-- checkboxes injected by JS -->
+    </div>
+
+    <!-- Target job titles -->
+    <div id="titles-section" class="hidden">
+      <div class="sb-lbl mt-2">Target Job Titles</div>
+      <div id="titles-chips" class="flex flex-wrap gap-1 mt-1"></div>
+    </div>
+
+    <!-- Candidate profile -->
+    <div class="sb-lbl mt-3">Candidate Profile</div>
+    <div id="cv-profile" class="text-gray-400 text-xs leading-relaxed">No CV uploaded yet.</div>
+  </div>
+
+  <!-- ── MAIN AREA ───────────────────────────── -->
+  <div class="flex-1 flex flex-col overflow-hidden bg-slate-100">
+
+    <!-- TABS BAR -->
+    <div class="flex items-center border-b border-slate-200 bg-white flex-shrink-0 px-4" style="gap:0">
+      <button id="tab-jobs" onclick="switchTab('jobs')"
+        class="text-xs font-semibold px-5 py-2.5 border-b-2 border-blue-600 text-blue-600 -mb-px bg-transparent cursor-pointer outline-none">
+        Ranked Job Listings
+      </button>
+      <button id="tab-gap" onclick="switchTab('gap')"
+        class="text-xs font-semibold px-5 py-2.5 border-b-2 border-transparent text-slate-500 -mb-px bg-transparent cursor-pointer outline-none hover:text-slate-700">
+        Market Gap Report
+      </button>
+    </div>
+
+    <!-- PANE: Jobs (left list + right intel) -->
+    <div id="pane-jobs" class="flex flex-1 overflow-hidden">
+
+      <!-- LEFT: Job Listings -->
+      <div class="flex flex-col" style="width:52%;border-right:1px solid #e2e8f0;background:#f8fafc">
+        <div class="flex items-center justify-between px-4 pt-2.5 pb-1 border-b border-slate-100">
+          <div class="font-semibold text-xs text-slate-600">
+            <span id="job-count"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 text-xs">Sort by</span>
+            <select id="sort-select" onchange="applyFilters()" class="text-xs bg-white border border-slate-200 rounded-md px-2 py-1 outline-none text-slate-700 font-medium cursor-pointer">
+              <option value="score">Fit Score</option>
+              <option value="date">Date Posted</option>
+              <option value="company">Company</option>
+            </select>
+          </div>
+        </div>
+        <div id="status-pills" class="flex items-center gap-1.5 px-4 py-2 border-b border-slate-100 overflow-x-auto flex-shrink-0"></div>
+        <div id="job-list" class="flex-1 overflow-y-auto px-3 pt-2 pb-3">
+          <div class="text-center text-slate-400 text-xs mt-8">Loading jobs…</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Selected Job Intelligence -->
+      <div class="flex flex-col overflow-y-auto bg-white" style="width:48%;padding:14px 16px">
+        <div class="font-bold text-sm text-slate-800 mb-3">Selected Job Intelligence</div>
+        <div id="intel-panel" class="flex flex-col gap-3">
+          <div class="text-slate-400 text-center mt-8 text-xs">Select a job to view details.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE: Gap Report (full width) -->
+    <div id="pane-gap" class="bg-white" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="flex items-center justify-between px-6 pt-4 pb-3 border-b border-slate-200" style="flex-shrink:0">
+        <div class="font-bold text-sm text-slate-800">Market Gap Report</div>
+        <button onclick="regenGap()" id="btn-regen" class="btn btn-blue btn-sm"><span>📊</span> Regenerate Report</button>
+      </div>
+      <div id="gap-content" class="text-xs text-slate-400" style="flex:1;overflow-y:auto;padding:20px 24px">Loading…</div>
+    </div>
+
+    <!-- PIPELINE STRIP -->
+    <div id="pipeline-strip" class="flex-shrink-0 border-t border-slate-200 bg-slate-800 px-4 py-2 flex items-center gap-2 flex-wrap">
+      <span class="text-slate-400 text-xs font-bold tracking-widest uppercase mr-2">Application Pipeline</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FULL-PAGE LOADER ════════════════════ -->
+<div id="page-loader" style="position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(7,20,38,0.94);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+  <div style="width:52px;height:52px;border:4px solid #1e3a8a;border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite"></div>
+  <div id="loader-title" style="color:#f1f5f9;font-size:1.15rem;font-weight:700;text-align:center;max-width:440px"></div>
+  <div id="loader-sub" style="color:#94a3b8;font-size:0.8125rem;text-align:center;max-width:400px;line-height:1.65"></div>
+</div>
+
+<!-- ═══ CV UPLOAD MODAL ══════════════════════ -->
+<div id="upload-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-base">Upload / Replace CV</h3>
+      <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+    </div>
+    <div class="border-2 border-dashed border-slate-200 rounded-lg p-8 text-center mb-4 cursor-pointer" onclick="document.getElementById('cv-file').click()">
+      <div class="text-3xl mb-2">📄</div>
+      <div class="text-slate-600 text-sm font-medium">Click to select PDF</div>
+      <div class="text-slate-400 text-xs mt-1">or drag and drop your CV here</div>
+      <input id="cv-file" type="file" accept=".pdf" class="hidden" onchange="uploadCV(this)"/>
+    </div>
+    <div id="upload-status" class="text-xs text-center text-slate-500"></div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ════════════════════════════════ -->
+<div id="toast"></div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function escape_html(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stripTags(s){ const d=document.createElement('div'); d.innerHTML=String(s||''); return (d.textContent||d.innerText||'').replace(/\s+/g,' ').trim(); }
+function sanitizeHtml(raw){
+  let s = String(raw||'');
+  // If no HTML tags present, treat as plain text
+  if(!/<[a-z][\s\S]*>/i.test(s)) return `<div style="white-space:pre-wrap">${escape_html(s)}</div>`;
+  // Remove dangerous tags + content
+  s = s.replace(/<script[\s\S]*?<\/script>/gi,'');
+  s = s.replace(/<style[\s\S]*?<\/style>/gi,'');
+  s = s.replace(/<iframe[\s\S]*?<\/iframe>/gi,'');
+  s = s.replace(/<object[\s\S]*?<\/object>/gi,'');
+  s = s.replace(/<embed[^>]*\/?>/gi,'');
+  // Remove event handlers & javascript: hrefs
+  s = s.replace(/\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/gi,'');
+  s = s.replace(/href\s*=\s*["']javascript:[^"']*["']/gi,'href="#"');
+  return s;
+}
+
+// ── State ────────────────────────────────────────────────────────────────────
+let DATA = null;
+let selectedId = null;
+let filteredJobs = [];
+let activeStatusFilter = 'All';
+
+// ── Bootstrap ────────────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const r = await fetch('/api/data');
+    DATA = await r.json();
+    renderAll();
+  } catch(e) {
+    document.getElementById('job-list').innerHTML = '<div class="text-red-400 text-xs p-4">Failed to load data. Is the server running?</div>';
+  }
+}
+
+function renderAll() {
+  renderKPIs();
+  renderHdrPills();
+  renderSidebar();
+  renderStatusPills();
+  updateCVButton();
+  const sl = document.getElementById('score-slider');
+  document.getElementById('score-val').textContent = sl.value + '%';
+  applyFilters();
+  renderGap();
+  renderPipeline();
+}
+
+function renderStatusPills() {
+  if(!DATA) return;
+  const counts = {All: DATA.jobs.length};
+  DATA.jobs.forEach(j=>{ counts[j.status] = (counts[j.status]||0)+1; });
+  const pills = ['All','Discovered','Applied','Interview','Offer','Rejected'];
+  document.getElementById('status-pills').innerHTML = pills.map(p => {
+    const c = counts[p] || 0;
+    const isActive = activeStatusFilter === p;
+    const bg = isActive ? 'background:#2563eb;color:#fff;border-color:#2563eb' : 'background:#f1f5f9;color:#475569;border-color:#e2e8f0';
+    return `<button onclick="setStatusFilter('${p}')" style="font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid;white-space:nowrap;cursor:pointer;${bg}">${p} <span style="opacity:.7">(${c})</span></button>`;
+  }).join('');
+}
+
+function setStatusFilter(status) {
+  activeStatusFilter = status;
+  renderStatusPills();
+  applyFilters();
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  const isJobs = tab === 'jobs';
+  document.getElementById('pane-jobs').classList.toggle('hidden', !isJobs);
+  document.getElementById('pane-gap').style.display = isJobs ? 'none' : 'flex';
+  const activeC  = 'text-xs font-semibold px-5 py-2.5 border-b-2 border-blue-600 text-blue-600 -mb-px bg-transparent cursor-pointer outline-none';
+  const inactiveC = 'text-xs font-semibold px-5 py-2.5 border-b-2 border-transparent text-slate-500 -mb-px bg-transparent cursor-pointer outline-none hover:text-slate-700';
+  document.getElementById('tab-jobs').className = isJobs  ? activeC : inactiveC;
+  document.getElementById('tab-gap').className  = !isJobs ? activeC : inactiveC;
+}
+
+// ── Header pills ─────────────────────────────────────────────────────────────
+function renderHdrPills() {
+  const cv  = DATA.cv || {};
+  const s   = DATA.stats;
+  const ts  = cv.uploaded_at || '';
+  const src = (DATA.sources || []).join(', ') || 'N/A';
+  let html = '';
+  const pill = (ico, lbl, val) =>
+    `<span style="font-size:10px;color:#94a3b8;background:#0f2240;border:1px solid #1a3557;border-radius:4px;padding:2px 8px;white-space:nowrap">
+      ${ico} <span style="color:#cbd5e1">${lbl}</span> <strong style="color:#e2e8f0">${val}</strong>
+    </span>`;
+  if(ts) html += pill('🕐','CV uploaded:', ts);
+  html += pill('💾','Jobs indexed:', s.total_jobs);
+  if(src !== 'N/A') html += pill('🌐','Sources:', src);
+  document.getElementById('hdr-pills').innerHTML = html;
+}
+
+// ── KPI row ──────────────────────────────────────────────────────────────────
+function renderKPIs() {
+  const s = DATA.stats;
+  const lbl = v => v>=85?'Excellent':v>=75?'Good':v>=65?'Fair':'Low';
+  const kpis = [
+    {ico:'🔍', bg:'#dbeafe', ic:'#2563eb', lbl:'Total Jobs Found',   val:s.total_jobs,         sub:''},
+    {ico:'⭐', bg:'#dcfce7', ic:'#16a34a', lbl:'Total Shortlisted',  val:s.shortlisted,         sub:''},
+    {ico:'✈️', bg:'#ede9fe', ic:'#7c3aed', lbl:'Total Applied',      val:s.total_applied,      sub:''},
+    {ico:'💬', bg:'#fef3c7', ic:'#d97706', lbl:'Total Interviews',   val:s.total_interviews,   sub:''},
+    {ico:'⭐', bg:'#fef3c7', ic:'#d97706', lbl:'Top Fit Score',      val:`${s.top_score}/100`, sub:lbl(s.top_score)},
+    {ico:'📈', bg:'#dcfce7', ic:'#15803d', lbl:'Average Fit Score',  val:s.avg_score,          sub:lbl(s.avg_score)},
+  ];
+  document.getElementById('kpi-row').innerHTML = kpis.map(k => `
+    <div class="kpi-card flex-1" style="min-width:120px">
+      <div style="width:36px;height:36px;border-radius:8px;background:${k.bg};color:${k.ic};display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0">${k.ico}</div>
+      <div style="min-width:0">
+        <div style="font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8;white-space:nowrap">${k.lbl}</div>
+        <div style="font-size:1.25rem;font-weight:900;color:#0f172a;line-height:1.1">${k.val}</div>
+        ${k.sub?`<div style="font-size:9px;color:#16a34a;font-weight:600">${k.sub}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const pipeline = DATA.pipeline || {};
+  const statuses = ['Discovered','Applied','Interview','Offer','Rejected'];
+  document.getElementById('status-checks').innerHTML = statuses.map(s => `
+    <label class="cb-wrap">
+      <input type="checkbox" checked onchange="applyFilters()" data-status="${s}"/>
+      <span>${s}</span>
+      <span class="ml-auto text-blue-400 font-semibold">${pipeline[s]||0}</span>
+    </label>`).join('');
+
+  const cv = DATA.cv || {};
+  const titles = cv.job_titles || [];
+  if(titles.length) {
+    document.getElementById('titles-section').classList.remove('hidden');
+    document.getElementById('titles-chips').innerHTML = titles.slice(0,5).map(t =>
+      `<span class="chip-title">${t} <span class="text-gray-500 cursor-pointer" onclick="this.parentElement.remove()">✕</span></span>`).join('');
+  }
+
+  let prof = '';
+  if(cv.summary) prof += `<p class="mb-2 text-gray-400 leading-relaxed" style="font-size:10px">${cv.summary.substring(0,200)}${cv.summary.length>200?'…':''}</p>`;
+  if((cv.skills||[]).length) {
+    prof += `<div class="flex flex-wrap gap-1 mb-2">${cv.skills.slice(0,14).map(s=>`<span class="chip-skill">${s}</span>`).join('')}</div>`;
+  }
+  prof += `<div style="font-size:10px">`;
+  if(cv.years_of_experience) prof += `<div class="flex justify-between py-1 border-b border-gray-800 text-gray-500"><span>Years of Experience</span><span class="text-gray-300 font-bold">${cv.years_of_experience}+</span></div>`;
+  if((cv.education||[]).length) prof += `<div class="flex justify-between py-1 border-b border-gray-800 text-gray-500"><span>Education</span><span class="text-gray-300 font-bold">${cv.education[0]}</span></div>`;
+  if(cv.uploaded_at) prof += `<div class="flex justify-between py-1 text-gray-500"><span>CV Uploaded</span><span class="text-gray-300 font-bold">${cv.uploaded_at}</span></div>`;
+  prof += `</div>`;
+  document.getElementById('cv-profile').innerHTML = prof || '<span class="text-gray-600">No CV uploaded yet.</span>';
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function applyFilters() {
+  if(!DATA) return;
+  const q      = (document.getElementById('search-input').value||'').toLowerCase();
+  const minSc  = parseInt(document.getElementById('score-slider').value)||0;
+  const selSt  = Array.from(document.querySelectorAll('#status-checks input:checked')).map(c=>c.dataset.status);
+  const sortV  = document.getElementById('sort-select').value;
+
+  let jobs = DATA.jobs.filter(j => {
+    if(minSc>0 && j.fit_score<minSc) return false;
+    if(selSt.length && !selSt.includes(j.status)) return false;
+    if(activeStatusFilter !== 'All' && j.status !== activeStatusFilter) return false;
+    if(q) {
+      const hay = `${j.title} ${j.company} ${j.location} ${(j.matched_skills||[]).join(' ')}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(sortV==='date') jobs.sort((a,b)=>(b.date_posted||'').localeCompare(a.date_posted||''));
+  else if(sortV==='company') jobs.sort((a,b)=>(a.company||'').localeCompare(b.company||''));
+  else jobs.sort((a,b)=>b.fit_score-a.fit_score);
+
+  filteredJobs = jobs;
+  const countEl = document.getElementById('job-count');
+  if(countEl) countEl.textContent = `${jobs.length} job${jobs.length!==1?'s':''} found`;
+  renderJobList();
+}
+
+// ── Job List ──────────────────────────────────────────────────────────────────
+function scoreColor(s){
+  if(s>=85) return {ring:'ring-green',text:'#16a34a'};
+  if(s>=75) return {ring:'ring-green',text:'#65a30d'};
+  if(s>=65) return {ring:'ring-yellow',text:'#d97706'};
+  return {ring:'ring-orange',text:'#ea580c'};
+}
+function scoreLabel(s){
+  if(s>=85) return 'Excellent'; if(s>=75) return 'Good'; if(s>=65) return 'Fair'; return 'Low';
+}
+function badgeClass(st){
+  const m={Discovered:'badge-discovered',Shortlisted:'badge-shortlisted',Applied:'badge-applied',Interview:'badge-interview',Offer:'badge-offer',Rejected:'badge-rejected'};
+  return m[st]||'badge-discovered';
+}
+
+function renderJobList() {
+  const el = document.getElementById('job-list');
+  if(!filteredJobs.length){
+    const hasCV = DATA && DATA.cv && DATA.cv.uploaded_at;
+    const hasJobs = DATA && DATA.jobs && DATA.jobs.length > 0;
+    let emptyMsg;
+    if(!hasCV) {
+      emptyMsg = `<div class="flex flex-col items-center justify-center text-center p-8 mt-4">
+        <div style="font-size:2.5rem;margin-bottom:12px">📄</div>
+        <div class="text-slate-700 font-semibold text-sm mb-1">Get Started</div>
+        <div class="text-slate-400 text-xs leading-relaxed max-w-[220px]">Upload your CV and click <strong>Find New Jobs</strong> to discover matching opportunities.</div>
+      </div>`;
+    } else if(!hasJobs) {
+      emptyMsg = `<div class="flex flex-col items-center justify-center text-center p-8 mt-4">
+        <div style="font-size:2.5rem;margin-bottom:12px">🔍</div>
+        <div class="text-slate-700 font-semibold text-sm mb-1">No Jobs Yet</div>
+        <div class="text-slate-400 text-xs leading-relaxed max-w-[220px]">Click <strong>Find New Jobs</strong> to scrape job boards and score matches against your CV.</div>
+      </div>`;
+    } else {
+      emptyMsg = '<div class="text-center text-slate-400 text-xs mt-8 p-4 border border-dashed border-slate-200 rounded-lg">No jobs match current filters.</div>';
+    }
+    el.innerHTML = emptyMsg;
+    return;
+  }
+  el.innerHTML = filteredJobs.map(j => {
+    const sc = scoreColor(j.fit_score);
+    const isSel = j.scored_id === selectedId;
+    const mSkills = (j.matched_skills||[]).slice(0,8).map(s=>`<span class="chip-match">${escape_html(s)}</span>`).join('');
+    // Each missing skill chip truncated at 60 chars to avoid overflow
+    const xSkills = (j.missing_skills||[]).slice(0,5).map(s=>{
+      const short = s.length>60 ? s.slice(0,58)+'…' : s;
+      return `<span class="chip-miss" title="${escape_html(s)}">${escape_html(short)}</span>`;
+    }).join('');
+    // Extract mode hint from title + location; fallback for remote-only sources
+    const loc = j.location || '';
+    const _modeSearch = `${j.title||''} ${loc}`;
+    const _modeMatch  = _modeSearch.match(/\b(remote|hybrid|on.?site|onsite)\b/i);
+    const _REMOTE_SRCS = ['remotive','remoteok','workingnomads','himalayas','weworkremotely'];
+    const _isRemoteSrc = _REMOTE_SRCS.includes((j.source||'').toLowerCase());
+    const _isWorldwide = /\b(worldwide|anywhere)\b/i.test(_modeSearch);
+    const mode = _modeMatch ? (_modeMatch[1].charAt(0).toUpperCase()+_modeMatch[1].slice(1).toLowerCase())
+               : (_isRemoteSrc || _isWorldwide) ? 'Remote' : '';
+    const cleanLoc = loc.replace(/[·,]?\s*\b(remote|hybrid|on.?site|onsite)\b/gi,'').trim().replace(/^[·,\s]+|[·,\s]+$/g,'');
+    const metaParts = [
+      j.company && `<strong style="color:#334155;font-weight:700">${escape_html(j.company)}</strong>`,
+      cleanLoc || null,
+      mode ? `<span style="background:#f0fdf4;color:#166534;border:1px solid #86efac;padding:0 5px;border-radius:3px;font-size:9px;font-weight:600">${mode}</span>` : null,
+      j.salary ? `<span style="color:#0369a1;font-weight:600">${escape_html(j.salary)}</span>` : null,
+      j.source ? (j.source.charAt(0).toUpperCase()+j.source.slice(1)) : null,
+      j.date_posted ? `Posted ${j.date_posted}` : null
+    ].filter(Boolean);
+    const meta = metaParts.join('<span style="color:#cbd5e1;margin:0 3px">·</span>');
+    const rat = (j.reasoning||'').slice(0,200) + ((j.reasoning||'').length>200?'…':'');
+
+    return `<div class="job-card${isSel?' selected':''}" onclick="selectJob(${j.scored_id})">
+      <div class="flex gap-3 items-start">
+        <div class="ring ${sc.ring}" style="width:46px;height:46px;flex-shrink:0">
+          <div style="font-size:1rem;font-weight:900;color:${sc.text};line-height:1">${j.fit_score}</div>
+          <div style="font-size:7px;font-weight:700;color:${sc.text};text-transform:uppercase;letter-spacing:.04em">${scoreLabel(j.fit_score)}</div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <div class="min-w-0 flex-1">
+              <span class="font-bold text-slate-900 leading-tight" style="font-size:12.5px">${escape_html(j.title)}</span>
+              ${j.shortlisted?' <span class="badge badge-shortlisted" style="font-size:9px;vertical-align:middle;margin-left:4px">✓ Shortlisted</span>':''}
+            </div>
+            <span class="badge ${badgeClass(j.status)} flex-shrink-0" style="font-size:9px">${j.status}</span>
+          </div>
+          <div class="mb-2" style="font-size:10px;color:#64748b;display:flex;flex-wrap:wrap;align-items:center;gap:2px;row-gap:2px">${meta}</div>
+          ${mSkills?`<div class="sec-lbl">Matched Skills</div><div class="flex flex-wrap gap-1 mb-2">${mSkills}</div>`:''}
+          ${xSkills?`<div class="sec-lbl">Missing Skills</div><div class="flex flex-wrap gap-1 mb-2">${xSkills}</div>`:''}
+          ${rat?`<div class="mb-2" style="font-size:10px;color:#64748b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><strong style="color:#2563eb">AI Rationale:</strong> ${rat}</div>`:''}
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();selectJob(${j.scored_id})">View Details</button>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();generateCoverLetter(${j.scored_id})">Generate Cover Letter</button>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();window.open('${j.url}','_blank')">Open Job</button>
+            <select class="text-xs bg-white border border-slate-200 rounded px-1 py-1 text-slate-600 cursor-pointer outline-none ml-auto" style="font-size:10px" onclick="event.stopPropagation()" onchange="changeStatus(${j.scored_id},this.value);event.stopPropagation()">
+              ${['Discovered','Applied','Interview','Offer','Rejected'].map(s=>`<option value="${s}"${s===j.status?' selected':''}>${s}</option>`).join('')}
+            </select>
+            <input type="text" placeholder="Notes…" value="${(j.notes||'').replace(/"/g,'&quot;').slice(0,40)}" class="text-xs bg-white border border-slate-200 rounded px-2 py-0.5 text-slate-600 outline-none" style="width:80px;font-size:10px" onchange="saveNotes(${j.scored_id},this.value)" onclick="event.stopPropagation()"/>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Select job & intelligence panel ──────────────────────────────────────────
+function selectJob(sid) {
+  selectedId = sid;
+  renderJobList();
+  renderIntel();
+}
+
+function renderIntel() {
+  const j = DATA.jobs.find(x => x.scored_id === selectedId);
+  if(!j){ document.getElementById('intel-panel').innerHTML='<div class="text-slate-400 text-center mt-8">Select a job to view details.</div>'; return; }
+  const sc = scoreColor(j.fit_score);
+  const cb = j.company_brief || {};
+  const hasBrief = cb && Object.keys(cb).length > 0;
+  const stats_rows = [
+    {lbl:'Skill Match',     val: Math.min(100, j.fit_score+2)},
+    {lbl:'Experience Match',val: Math.max(0,   j.fit_score-4)},
+    {lbl:'Role Relevance',  val: Math.min(100, j.fit_score+5)},
+    {lbl:'Location Fit',    val: Math.min(100, j.fit_score+6)},
+  ];
+  const techStack = (cb.tech_stack||[]).slice(0,8).map(t=>`<span class="chip-match">${t}</span>`).join('');
+  const redFlags  = (cb.red_flags||[]).map(f=>`<li style="color:#dc2626;font-size:10px">⚠ ${f}</li>`).join('');
+
+  // ── Job details ─────────────────────────────────────────────────────────
+  const jd_loc       = j.location || '';
+  const _jdModeSearch = `${j.title||''} ${jd_loc}`;
+  const _jdModeMatch  = _jdModeSearch.match(/\b(remote|hybrid|on.?site|onsite)\b/i);
+  const _JD_REM_SRCS  = ['remotive','remoteok','workingnomads','himalayas','weworkremotely'];
+  const _jdRemSrc     = _JD_REM_SRCS.includes((j.source||'').toLowerCase());
+  const _jdWorldwide  = /\b(worldwide|anywhere)\b/i.test(_jdModeSearch);
+  const jd_modeRaw   = _jdModeMatch ? _jdModeMatch[1].toLowerCase()
+                     : (_jdRemSrc || _jdWorldwide) ? 'remote' : '';
+  const jd_modeLabel = jd_modeRaw ? (jd_modeRaw.charAt(0).toUpperCase()+jd_modeRaw.slice(1)) : '';
+  const jd_locClean  = jd_loc.replace(/[·,]?\s*\b(remote|hybrid|on.?site|onsite)\b/gi,'').trim().replace(/^[·,\s]+|[·,\s]+$/g,'');
+  const jd_modeBg    = jd_modeRaw.includes('remote') ? 'background:#dcfce7;color:#166534'
+                     : jd_modeRaw.includes('hybrid') ? 'background:#fef3c7;color:#92400e'
+                     : 'background:#f1f5f9;color:#475569';
+  const jd_raw       = (j.raw_jd_text || '').trim();
+  const jd_hasContent = jd_raw.length > 0;
+  const jd_sanitized = jd_hasContent ? sanitizeHtml(jd_raw) : '';
+
+  const jobDetailsHtml = `
+  <div>
+    <div class="intel-title">Job Details</div>
+    <div class="bg-slate-50 border border-slate-200 rounded-lg" style="padding:12px 14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;${jd_hasContent?'margin-bottom:10px':''}">
+        ${jd_locClean?`<div><div class="sec-lbl">Location</div><div style="font-size:10.5px;font-weight:600;color:#0f172a">${escape_html(jd_locClean)}</div></div>`:''}
+        ${jd_modeLabel?`<div><div class="sec-lbl">Work Mode</div><span style="display:inline-block;${jd_modeBg};padding:1px 8px;border-radius:4px;font-size:10px;font-weight:700">${jd_modeLabel}</span></div>`:''}
+        ${j.salary?`<div><div class="sec-lbl">Salary</div><div style="font-size:10.5px;font-weight:700;color:#0369a1">${escape_html(j.salary)}</div></div>`:''}
+        ${j.date_posted?`<div><div class="sec-lbl">Posted</div><div style="font-size:10.5px;color:#475569">${j.date_posted}</div></div>`:''}
+      </div>
+      ${jd_hasContent?`<div class="sec-lbl" style="margin-bottom:4px">Job Description</div><div class="jd-content" style="font-size:11px;color:#475569;line-height:1.7">${jd_sanitized}</div>`:''}
+    </div>
+  </div>`;
+
+  let companyHtml = '';
+  if(hasBrief) {
+    const description = cb.description || cb.overview || '';
+    const culture     = cb.culture || '';
+    const fundingRaw  = cb.funding || cb.funding_stage || '';
+    const funding     = (fundingRaw && fundingRaw.toLowerCase() !== 'unknown') ? fundingRaw : '';
+    const website     = cb.website || '';
+    companyHtml = `
+    <div>
+      <div class="intel-title">Company Insights</div>
+      <div class="bg-slate-50 border border-slate-200 rounded-lg" style="padding:12px 14px">
+        ${description?`<p style="font-size:10.5px;color:#334155;line-height:1.65;margin-bottom:10px">${description}</p>`:''}
+        ${culture?`<div style="font-size:10px;line-height:1.55;margin-bottom:10px"><strong style="color:#0f172a">Culture:</strong> <span style="color:#475569">${culture}</span></div>`:''}
+        ${(funding||website)?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px">
+          ${funding?`<div><div class="sec-lbl">Funding</div><div style="font-size:10.5px;font-weight:600;color:#0f172a">${funding}</div></div>`:''}
+          ${website?`<div><div class="sec-lbl">Website</div><a href="${website}" target="_blank" rel="noopener" style="font-size:10px;color:#2563eb;word-break:break-all">${website}</a></div>`:''}
+        </div>`:''}
+        ${techStack?`<div style="margin-bottom:8px"><div class="sec-lbl">Tech Stack</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${techStack}</div></div>`:''}
+        ${redFlags?`<div><div class="sec-lbl" style="color:#dc2626">Red Flags</div><ul style="list-style:none;margin-top:4px">${redFlags}</ul></div>`:''}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('intel-panel').innerHTML = `
+    <!-- Overall Fit Score -->
+    <div>
+      <div class="intel-title">Overall Fit Score</div>
+      <div class="flex items-center gap-3 mb-2">
+        <div class="ring ${sc.ring}" style="width:70px;height:70px;flex-shrink:0">
+          <div style="font-size:1.55rem;font-weight:900;color:${sc.text};line-height:1">${j.fit_score}</div>
+          <div style="font-size:7px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em">${scoreLabel(j.fit_score)}</div>
+        </div>
+        <div class="flex-1 min-w-0">
+          ${stats_rows.map(r=>`
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-slate-500 flex-shrink-0" style="width:108px;font-size:10px">${r.lbl}</span>
+              <div class="bar-track flex-1"><div class="bar-fill" style="width:${r.val}%"></div></div>
+              <span class="font-semibold text-slate-700 flex-shrink-0" style="font-size:10px;width:24px;text-align:right">${r.val}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="flex gap-1 flex-wrap">
+        <span class="badge ${badgeClass(j.status)}">${j.status}</span>
+        ${j.shortlisted?'<span class="badge badge-shortlisted">✓ Shortlisted</span>':''}
+      </div>
+    </div>
+
+    <!-- AI Scoring Rationale -->
+    <div>
+      <div class="intel-title">AI Scoring Rationale</div>
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-600 leading-relaxed" style="font-size:10px">${j.reasoning||'No rationale available.'}</div>
+    </div>
+
+    ${jobDetailsHtml}
+
+    ${companyHtml}
+
+    <!-- User Notes -->
+    <div>
+      <div class="intel-title flex items-center justify-between">
+        <span>User Notes</span>
+        <button onclick="saveNotes(${j.scored_id},document.getElementById('notes-${j.scored_id}').value)" class="text-blue-500 text-xs font-semibold">✎ Save</button>
+      </div>
+      <textarea id="notes-${j.scored_id}" class="notes-area" rows="3" placeholder="Add notes about this role…">${j.notes||''}</textarea>
+    </div>
+
+    <!-- Cover Letter Generator -->
+    <div>
+      <div class="intel-title">Cover Letter Generator</div>
+      <div class="flex items-center gap-2 mb-2">
+        <select class="text-xs bg-white border border-slate-200 rounded px-2 py-1 outline-none text-slate-600">
+          <option>Tone: Professional</option><option>Tone: Casual</option><option>Tone: Enthusiastic</option>
+        </select>
+        <select class="text-xs bg-white border border-slate-200 rounded px-2 py-1 outline-none text-slate-600">
+          <option>Length: Medium</option><option>Length: Short</option><option>Length: Long</option>
+        </select>
+        <button onclick="generateCoverLetter(${j.scored_id})" id="gen-cl-btn" class="btn btn-blue btn-sm ml-auto">✦ Generate Cover Letter</button>
+      </div>
+      ${j.cover_letter ? `
+        <div class="cl-area mb-2">${j.cover_letter}</div>
+        <div class="flex gap-2">
+          <button onclick="generateCoverLetter(${j.scored_id})" class="btn btn-outline btn-sm">🔄 Regenerate</button>
+          <button onclick="downloadCL(${j.scored_id})" class="btn btn-outline btn-sm">⬇ Download .txt</button>
+        </div>` : '<div class="text-slate-400 text-xs italic">Click Generate Cover Letter to create one.</div>'}
+    </div>
+
+    <!-- Open Job -->
+    <div class="mt-1">
+      <button onclick="window.open('${j.url}','_blank')" class="btn btn-blue w-full justify-center py-2">
+        Open Job ↗
+      </button>
+    </div>`;
+}
+
+// ── Gap Report ────────────────────────────────────────────────────────────────
+function renderGap() {
+  const gap = DATA.gap || {};
+  const s   = DATA.stats;
+  const el  = document.getElementById('gap-content');
+  if(!gap || !Object.keys(gap).length){
+    el.innerHTML = '<span class="text-slate-400">No gap report yet. Click Regenerate Market Report.</span>';
+    return;
+  }
+  const priClass = p => p==='high'?'pri-high':p==='medium'?'pri-medium':'pri-low';
+  const effClass = e => e==='high'?'eff-high':e==='medium'?'eff-medium':'eff-low';
+
+  // Build unified skill plan: merge top_gaps + upskill_recs by skill name
+  const gapMap = {};
+  (gap.top_gaps||[]).forEach(g => {
+    const k = (g.skill||'').toLowerCase();
+    gapMap[k] = { skill: g.skill, reason: g.reason||'', priority: g.priority||'', resource:'', effort:'' };
+  });
+  (gap.upskill_recs||[]).forEach(r => {
+    const k = (r.skill||'').toLowerCase();
+    if(gapMap[k]) { gapMap[k].resource = r.resource||''; gapMap[k].effort = r.effort||''; }
+    else { gapMap[k] = { skill: r.skill, reason:'', priority:'', resource: r.resource||'', effort: r.effort||'' }; }
+  });
+  const plan = Object.values(gapMap);
+
+  const plan_html = plan.map(g => `
+    <div class="flex items-start gap-3 py-2 border-b border-slate-100 last:border-0">
+      <span class="font-semibold text-slate-800 flex-shrink-0" style="width:140px;font-size:11px">${escape_html(g.skill||'')}</span>
+      <div class="flex-1 min-w-0">
+        ${g.reason?`<div style="font-size:10px;color:#475569;line-height:1.45;margin-bottom:2px">${escape_html(g.reason)}</div>`:''}
+        ${g.resource?`<a href="https://www.google.com/search?q=${encodeURIComponent(g.resource)}" target="_blank" rel="noopener" style="font-size:10px;color:#2563eb;text-decoration:none;display:inline-flex;align-items:center;gap:3px">📚 <span style="text-decoration:underline">${escape_html(g.resource)}</span> ↗</a>`:''}
+      </div>
+      <div class="flex flex-col items-end gap-1 flex-shrink-0">
+        ${g.priority?`<span class="badge ${priClass(g.priority.toLowerCase())}" style="font-size:9px">${g.priority.toUpperCase()}</span>`:''}
+        ${g.effort?`<span class="badge ${effClass(g.effort.toLowerCase())}" style="font-size:9px">${g.effort.toUpperCase()} effort</span>`:''}
+      </div>
+    </div>`).join('');
+
+  const demandChips   = (gap.market_demand||[]).map(s=>`<span class="chip-match">${escape_html(s)}</span>`).join('');
+  const strengthChips = (gap.your_strengths||[]).map(s=>`<span class="chip-match">${escape_html(s)}</span>`).join('');
+  const genAt = (gap.generated_at||'').slice(0,16).replace('T',' ');
+  // Extra fields from LLM
+  const competitive_pos = gap.competitive_positioning || gap.competitive_position || '';
+  const action_plan     = gap.action_plan || gap.recommended_actions || '';
+  const salary_insights = gap.salary_insights || gap.salary_range || '';
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:24px">
+      <!-- Col 1: Summary -->
+      <div>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          ${[['TOTAL SCORED',s.total_jobs],['SHORTLISTED',s.shortlisted],['AVG FIT SCORE',s.avg_score],['TOP SCORE',s.top_score]].map(([l,v])=>`
+            <div class="gap-metric"><div class="sec-lbl">${l}</div><div class="font-black text-slate-900" style="font-size:1.2rem">${v}</div></div>`).join('')}
+        </div>
+        ${gap.score_summary?`<div style="font-size:10px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-left:3px solid #2563eb;border-radius:6px;padding:10px 12px;line-height:1.6;margin-bottom:12px">${gap.score_summary}</div>`:''}
+        ${gap.market_trends?`<div class="mb-3"><div class="intel-title">Market Trends</div><div style="font-size:10px;color:#475569;line-height:1.6">${gap.market_trends}</div></div>`:''}
+        ${competitive_pos?`<div class="mb-3"><div class="intel-title">Competitive Positioning</div><div style="font-size:10px;color:#475569;line-height:1.6">${competitive_pos}</div></div>`:''}
+        ${salary_insights?`<div class="mb-3"><div class="intel-title">Salary Insights</div><div style="font-size:10px;color:#475569;line-height:1.6">${salary_insights}</div></div>`:''}
+        ${action_plan?`<div class="mb-3"><div class="intel-title">Recommended Actions</div><div style="font-size:10px;color:#475569;line-height:1.6">${action_plan}</div></div>`:''}
+        ${demandChips?`<div class="mb-3"><div class="intel-title">In-Demand Skills</div><div class="flex flex-wrap gap-1 mt-1">${demandChips}</div></div>`:''}
+        ${strengthChips?`<div class="mb-3"><div class="intel-title">Your Strengths</div><div class="flex flex-wrap gap-1 mt-1">${strengthChips}</div></div>`:''}
+        ${genAt?`<div style="font-size:9px;color:#94a3b8;margin-top:4px">Generated: ${genAt} UTC</div>`:''}
+      </div>
+      <!-- Col 2: Skill Development Plan -->
+      <div>
+        <div class="font-bold" style="font-size:15px;color:#0f172a;margin-bottom:8px">Skill Development Plan</div>
+        <div class="flex gap-3 mb-2" style="font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;padding:0 2px">
+          <span style="width:140px;flex-shrink:0">Skill</span>
+          <span class="flex-1">Details / Resource</span>
+          <span style="width:100px;text-align:right">Priority / Effort</span>
+        </div>
+        ${plan_html||'<div style="font-size:10px;color:#94a3b8;padding:12px 0">No skill gaps identified yet.</div>'}
+      </div>
+    </div>`;
+}
+
+// ── Pipeline strip ────────────────────────────────────────────────────────────
+function renderPipeline() {
+  const pl = DATA.pipeline || {};
+  const stages = [
+    {lbl:'Discovered', bg:'#1e3a5f', tc:'#93c5fd', bc:'#1e3a8a'},
+    {lbl:'Applied',    bg:'#1e3a8a', tc:'#bfdbfe', bc:'#2563eb'},
+    {lbl:'Interview',  bg:'#3b0764', tc:'#c4b5fd', bc:'#5b21b6'},
+    {lbl:'Offer',      bg:'#052e16', tc:'#86efac', bc:'#166534'},
+    {lbl:'Rejected',   bg:'#450a0a', tc:'#fca5a5', bc:'#7f1d1d'},
+  ];
+  const arr = `<span style="color:#475569;font-size:14px;margin:0 4px">→</span>`;
+  const el = document.getElementById('pipeline-strip');
+  const existing = el.querySelector('span.text-slate-400');
+  const leadHtml = existing ? existing.outerHTML : '<span class="text-slate-400 text-xs font-bold tracking-widest uppercase mr-2">Application Pipeline</span>';
+  el.innerHTML = leadHtml +
+    stages.map((st,i)=>
+      `<span class="pipeline-pill" style="background:${st.bg};color:${st.tc};border-color:${st.bc}">
+        ${st.lbl} <strong>${pl[st.lbl]||0}</strong>
+      </span>${i<stages.length-1?arr:''}`
+    ).join('');
+}
+
+// ── Page loader ───────────────────────────────────────────────────────────────
+function showPageLoader(title, sub) {
+  document.getElementById('loader-title').textContent = title;
+  document.getElementById('loader-sub').textContent = sub || '';
+  const el = document.getElementById('page-loader');
+  el.style.display = 'flex';
+}
+function hidePageLoader() {
+  document.getElementById('page-loader').style.display = 'none';
+}
+function updateLoaderSub(sub) {
+  document.getElementById('loader-sub').textContent = sub;
+}
+
+// ── CV button label ────────────────────────────────────────────────────────────
+function updateCVButton() {
+  const btn = document.getElementById('btn-upload-cv');
+  if(!btn) return;
+  const hasCV = DATA && DATA.cv && DATA.cv.uploaded_at;
+  btn.innerHTML = hasCV ? '<span>🔄</span> Replace CV' : '<span>⬆</span> Upload CV';
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+async function changeStatus(sid, status) {
+  const j = DATA.jobs.find(x=>x.scored_id===sid);
+  if(j) j.status = status;
+  // Recompute counts from local data so KPIs update instantly
+  DATA.stats.total_applied = DATA.jobs.filter(x=>x.status==='Applied').length;
+  DATA.stats.total_interviews = DATA.jobs.filter(x=>x.status==='Interview').length;
+  DATA.pipeline = {};
+  DATA.jobs.forEach(x=>{ DATA.pipeline[x.status] = (DATA.pipeline[x.status]||0)+1; });
+  renderKPIs();
+  renderStatusPills();
+  renderPipeline();
+  renderSidebar();
+  applyFilters();
+  await fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scored_id:sid,status})});
+}
+
+async function saveNotes(sid, notes) {
+  const j = DATA.jobs.find(x=>x.scored_id===sid);
+  if(j) j.notes = notes;
+  await fetch('/api/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scored_id:sid,notes})});
+  showToast('Notes saved.');
+}
+
+async function generateCoverLetter(sid) {
+  const btn = document.getElementById('gen-cl-btn');
+  if(btn){ btn.innerHTML='<span class="spinner"></span> Generating…'; btn.disabled=true; }
+  showToast('Generating cover letter…');
+  try {
+    const r = await fetch('/api/cover_letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scored_id:sid})});
+    const d = await r.json();
+    if(d.ok){
+      const j = DATA.jobs.find(x=>x.scored_id===sid);
+      if(j) j.cover_letter = d.cover_letter;
+      renderIntel();
+      showToast('Cover letter generated!');
+    } else { showToast('Error: '+d.error,'error'); }
+  } catch(e){ showToast('Network error','error'); }
+  if(btn){ btn.innerHTML='✦ Generate Cover Letter'; btn.disabled=false; }
+}
+
+function downloadCL(sid) {
+  const j = DATA.jobs.find(x=>x.scored_id===sid);
+  if(!j||!j.cover_letter) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([j.cover_letter],{type:'text/plain'}));
+  a.download = `cover_letter_${j.company.replace(/\s+/g,'_')}.txt`;
+  a.click();
+}
+
+function viewDetails(sid) { selectJob(sid); }
+
+async function runPipeline() {
+  showPageLoader('Finding New Jobs', '');
+  updateLoaderSteps(0);
+  try {
+    updateLoaderSteps(1);
+    const r = await fetch('/api/pipeline',{method:'POST'});
+    const d = await r.json();
+    if(!d.ok) showToast('Pipeline error: '+d.error,'error');
+    updateLoaderSteps(4);
+    await fetch('/api/regen_gap',{method:'POST'});
+  } catch(e){ showToast('Network error','error'); }
+  hidePageLoader();
+  await loadData();
+  showToast('Job feed updated!');
+}
+
+function updateLoaderSteps(active) {
+  const steps = [
+    {icon:'📡', label:'Scraping Jobs'},
+    {icon:'📡', label:'Scraping Jobs'},
+    {icon:'🎯', label:'Scoring Matches'},
+    {icon:'🏢', label:'Researching Companies'},
+    {icon:'📊', label:'Generating Gap Report'},
+  ];
+  const html = `<div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px">
+    ${steps.slice(1).map((s,i) => {
+      const idx = i+1;
+      const done = active > idx;
+      const curr = active === idx;
+      const bg = done ? '#16a34a' : curr ? '#3b82f6' : '#334155';
+      const opacity = done || curr ? '1' : '0.4';
+      const connector = i > 0 ? `<div style="width:24px;height:2px;background:${active > idx ? '#16a34a' : '#334155'};border-radius:2px"></div>` : '';
+      return `${connector}<div style="display:flex;flex-direction:column;align-items:center;gap:4px;opacity:${opacity}">
+        <div style="width:32px;height:32px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;font-size:14px;${curr?'box-shadow:0 0 12px rgba(59,130,246,.5)':''}">${s.icon}</div>
+        <span style="font-size:10px;color:#94a3b8;font-weight:600;white-space:nowrap">${s.label}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+  document.getElementById('loader-sub').innerHTML = html;
+}
+
+async function regenGap() {
+  showPageLoader('Generating Market Report', 'Analysing your job market position, skill gaps and upskilling recommendations…');
+  try {
+    const r = await fetch('/api/regen_gap',{method:'POST'});
+    const d = await r.json();
+    if(!d.ok) showToast('Error: '+d.error,'error');
+  } catch(e){ showToast('Network error','error'); }
+  hidePageLoader();
+  await loadData();
+  showToast('Market report updated!');
+}
+
+// ── Upload modal ──────────────────────────────────────────────────────────────
+function openUploadModal(){ document.getElementById('upload-modal').classList.add('show'); }
+function closeUploadModal(){ document.getElementById('upload-modal').classList.remove('show'); }
+async function uploadCV(input) {
+  const file = input.files[0]; if(!file) return;
+  document.getElementById('upload-status').innerHTML='<span class="spinner"></span> Parsing CV…';
+  const fd = new FormData(); fd.append('file',file);
+  try {
+    const r = await fetch('/api/upload_cv',{method:'POST',body:fd});
+    const d = await r.json();
+    if(d.ok) {
+      closeUploadModal();
+      showPageLoader('CV Uploaded — Finding Matching Jobs', '');
+      updateLoaderSteps(1);
+      try {
+        await fetch('/api/pipeline',{method:'POST'});
+        updateLoaderSteps(4);
+        await fetch('/api/regen_gap',{method:'POST'});
+      } catch(e) { showToast('Pipeline error — check server logs','error'); }
+      hidePageLoader();
+      await loadData();
+      showToast('Job feed updated!');
+    } else {
+      document.getElementById('upload-status').innerHTML=`<span class="text-red-500">Error: ${d.error}</span>`;
+    }
+  } catch(e){ document.getElementById('upload-status').innerHTML='<span class="text-red-500">Network error</span>'; }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _toastTimer;
+function showToast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = type==='error'?'#7f1d1d':'#1e293b';
+  el.style.display = 'block';
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=>{ el.style.display='none'; }, 3500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadData();
+// Auto-refresh every 60s
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>
